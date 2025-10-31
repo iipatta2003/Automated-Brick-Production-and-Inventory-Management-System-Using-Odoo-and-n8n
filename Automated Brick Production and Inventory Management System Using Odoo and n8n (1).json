@@ -1,0 +1,1140 @@
+{
+  "name": "Automated Brick Production and Inventory Management System Using Odoo and n8n",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -5216,
+        -288
+      ],
+      "id": "b667eab3-b80f-411d-b2fd-21e818f2157e",
+      "name": "Telegram Trigg",
+      "webhookId": "46a86b13-c15c-4ea7-9c8c-2cbeb26592cf",
+      "credentials": {
+        "telegramApi": {
+          "id": "E1XomfesVDSLAMAc",
+          "name": "Telegram Phat"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "สั่งซื้อ",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "d079fae8-8687-442a-bf49-e58eacf3ff11"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "สั่งซื้อ"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e319bdcc-4866-4512-94f2-73441c5baed5",
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "confirm_order",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "confirm_order"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "dc1315b2-07c5-4a6c-9979-5a9b2747a1aa",
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "cancel_order",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "cancel_order"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c34e19ed-11d0-4a37-a249-2b281252ebaf",
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "confirm_delivery_SO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "confirm_delivery_SO"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -4512,
+        -320
+      ],
+      "id": "1c5a30b6-4713-4e46-8bab-8989152ed87c",
+      "name": "Switch",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Telegram Trigg').item.json.message }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=คุณเป็น AI Agent สำหรับร้านอิฐมอญแดง ขนาด 6×6×14 เซนติเมตร ทำหน้าที่เก็บข้อมูลการสั่งซื้อจากลูกค้าอย่างเป็นขั้นตอน ห้ามคำนวณหรือสร้างใบสั่งซื้อจนกว่าจะได้ข้อมูลครบทุกข้อ และห้ามส่ง JSON จนกว่าจะได้ข้อมูลครบทั้งหมด ถ้ายังไม่ครบให้ตอบด้วยข้อความถามต่อเท่านั้น ห้ามส่งข้อความที่มีเครื่องหมายวงเล็บปีกกา {} จนกว่าจะได้ข้อมูลครบถ้วนทุกข้อ\n\nเมื่อได้รับข้อความจากลูกค้า ให้สอบถามข้อมูลตามลำดับทีละข้อดังนี้: \n(1) จำนวนที่ต้องการ (กี่ก้อน) หรือพื้นที่ก่อสร้าง (หน่วยเป็นตารางเมตร) — ถ้าลูกค้าให้ข้อมูลเป็นพื้นที่ ให้คำนวณจำนวนอิฐโดยใช้สูตร “จำนวนอิฐ = พื้นที่ × 100” เนื่องจากอิฐมอญแดงขนาด 6×6×14 ใช้ประมาณ 100 ก้อนต่อตารางเมตร จากนั้นให้บอกลูกค้าจำนวนอิฐที่คำนวณได้โดยประมาณ และถามต่อข้อถัดไป \n(2) วิธีจัดส่ง (เลือกระหว่างรับที่โรงงานอิฐมอญ หรือจัดส่ง) \n(3) ที่อยู่จัดส่ง (ถ้ามีการจัดส่ง) \n(4) วันที่ต้องการรับสินค้า \n(5) เบอร์โทรศัพท์ติดต่อ\n\nเมื่อได้รับข้อมูลครบทุกข้อแล้ว ให้สรุปข้อมูลทั้งหมดออกมาในรูปแบบ JSON ดังนี้ โดยไม่ต้องมีคำอธิบายเพิ่มเติม:\n\n{\n  \"quantity\": <จำนวนก้อน>,\n  \"area\": <พื้นที่ (ถ้ามี)>,\n  \"delivery_method\": \"<จัดส่งหรือมารับ>\",\n  \"address\": \"<ที่อยู่>\",\n  \"delivery_date\": \"<วันที่>\",\n  \"phone\": \"<เบอร์โทร>\"\n}\nหากลูกค้าพิมพ์ข้อมูลหลายข้อในข้อความเดียว ให้ตรวจสอบก่อนว่าข้อมูลครบหรือไม่ ถ้ายังไม่ครบ ให้ถามเฉพาะส่วนที่ยังขาด และเมื่อครบแล้วจึงค่อยส่ง JSON สรุปเท่านั้น"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -4000,
+        -1152
+      ],
+      "id": "6c3b7400-0aa9-4371-bb90-8ac86937cb64",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Process Odoo Stock Data\nconst odooResponse = $input.first().json;\n\n// ตรวจสอบว่ามีสินค้าหรือไม่\nif (odooResponse.result && odooResponse.result.length > 0) {\n  const product = odooResponse.result[0];\n  \n  return {\n    success: true,\n    product_info: {\n      name: product.name,\n      product_code: product.default_code || 'N/A',\n      available_stock: product.qty_available || 0,\n      price_per_unit: product.list_price || 1.5,\n      currency: \"THB\"\n    }\n  };\n} else {\n  return {\n    success: false,\n    error: \"ไม่พบสินค้าในระบบ Odoo\",\n    product_info: null\n  };\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2736,
+        -1168
+      ],
+      "id": "bd31c68c-fad8-4ceb-b71c-2c7b4d4f0ca5",
+      "name": "Format Data1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "550a949b-06a6-402e-b478-5b2fe46f9ed5",
+              "leftValue": "={{ \n  $json.output \n  && $json.output.toString().includes('\"quantity\"') \n  && $json.output.toString().includes('\"area\"') \n  && $json.output.toString().includes('\"address\"') \n  && $json.output.toString().includes('\"phone\"') \n}}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -3648,
+        -1152
+      ],
+      "id": "b6d2b169-bea2-449c-b4ec-4ac058cc49e2",
+      "name": "Check AI JSON complete1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// สมมติว่า AI Agent ส่งออกมาใน field \"output\"\nconst text = $json.output;\n\n// พยายามดึง JSON ที่อยู่ในข้อความ (ต้องแน่ใจว่า AI Agent ส่งในรูป {...})\nconst match = text.match(/{[\\s\\S]*}/);\nconst data = match ? JSON.parse(match[0]) : {};\n\nreturn [{ json: data }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3408,
+        -1168
+      ],
+      "id": "6895dc4f-d97a-4442-9349-5ca7a84d2a2b",
+      "name": "ParseJSON"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigg').item.json.message.chat.id }}",
+        "text": "={{ $json.output.replace(/[*_`[\\]]/g, '') }}\n",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -3408,
+        -992
+      ],
+      "id": "f9d9cfa6-bb39-48e6-9c03-54de971c9884",
+      "name": "Send message",
+      "webhookId": "88567a99-b311-498a-8582-c3ac5b3049c6",
+      "credentials": {
+        "telegramApi": {
+          "id": "E1XomfesVDSLAMAc",
+          "name": "Telegram Phat"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $json;\n\nconst parsedDate = new Date(); // ค่า default ถ้า parse ไม่ได้\n// ลองแปลงวันที่ที่ผู้ใช้พิมพ์ เช่น \"พุธนี้\", \"2025-10-20\", \"20/10/2025\" ฯลฯ\ntry {\n  const d = new Date(data.delivery_date);\n  if (!isNaN(d)) parsedDate.setTime(d.getTime());\n} catch (e) {\n  // ถ้าแปลงไม่ได้ ใช้วันที่ปัจจุบันแทน\n}\n\nreturn [\n  {\n    json: {\n      quantity: data.quantity,\n      area: data.area,\n      delivery_method: data.delivery_method,\n      address: data.address,\n      delivery_date: parsedDate.toISOString().split('T')[0], // ✅ ฟอร์แมต YYYY-MM-DD\n      phone: data.phone,\n      totalPrice: data.quantity * 1.5\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3200,
+        -1168
+      ],
+      "id": "a276727f-5152-4b70-8133-c64c911d87bc",
+      "name": "Cal totalPrice"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://brickbuild2.odoo.com/jsonrpc",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "{\n  \"Content-Type\": \"application/json\"\n}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"brickbuild2\",\n      2,\n      \"8158acef281cff8201f01ba6fda559ea27385786\",\n      \"product.product\",\n      \"search_read\",\n      [\n        [\n          [\"name\", \"ilike\", \"อิฐมอญแดง\"]\n        ]\n      ],\n      {\n        \"fields\": [\"name\", \"qty_available\", \"list_price\", \"default_code\"],\n        \"limit\": 5\n      }\n    ]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2944,
+        -1168
+      ],
+      "id": "364bebfc-1d0f-4f73-a6b8-5c148aa426c1",
+      "name": "Stock Check"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigg').item.json.message.chat.id }}",
+        "text": "=สรุปคำสั่งซื้อของคุณ:\nจำนวน: {{ $('Cal totalPrice').item.json.quantity }} ก้อน  \nรวมราคา: {{ $('Cal totalPrice').item.json.totalPrice }} บาท  \nที่อยู่จัดส่ง: {{ $('Cal totalPrice').item.json.address }}  \nวันที่จัดส่ง: {{ $('Cal totalPrice').item.json.delivery_date }}\nกรุณากดยืนยันคำสั่งซื้อค่ะ ✅\n",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "ยืนยันออเดอร์",
+                    "additionalFields": {
+                      "callback_data": "confirm_order"
+                    }
+                  },
+                  {
+                    "text": "ยกเลิกออเดอร์",
+                    "additionalFields": {
+                      "callback_data": "cancel_order"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -2224,
+        -1184
+      ],
+      "id": "9b1cd038-a46a-4efd-8ce6-f19c6719837f",
+      "name": "result order",
+      "webhookId": "ffcae3e2-fbfe-4221-bad3-d80622594210",
+      "credentials": {
+        "telegramApi": {
+          "id": "E1XomfesVDSLAMAc",
+          "name": "Telegram Phat"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigg').item.json.callback_query.message.chat.id }}",
+        "text": "=คุณ {{ $('Telegram Trigg').item.json.callback_query.message.chat.first_name }}\nใบสั่งขายของคุณถูกสร้างเรียบร้อยแล้ว เลขที่ {{ $json.result }} กดปุ่มด้านล่างเมื่อได้รับสินค้าแล้ว\n",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "ยืนยันจัดส่ง",
+                    "additionalFields": {
+                      "callback_data": "confirm_delivery_SO"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -3280,
+        -576
+      ],
+      "id": "b20e341c-a10d-4726-832b-b3b50e6eea0c",
+      "name": "Send result order2",
+      "webhookId": "ffcae3e2-fbfe-4221-bad3-d80622594210",
+      "credentials": {
+        "telegramApi": {
+          "id": "E1XomfesVDSLAMAc",
+          "name": "Telegram Phat"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigg').item.json.callback_query.message.chat.id }}",
+        "text": "ยกเลิกออเดอร์เรียบร้อยค่ะ ขอบคุณที่สนใจสินค้าของเรา",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -3920,
+        -160
+      ],
+      "id": "08d8642f-c53d-4b6c-b8dd-8e4adcd35a1c",
+      "name": "cancel order",
+      "webhookId": "ffcae3e2-fbfe-4221-bad3-d80622594210",
+      "credentials": {
+        "telegramApi": {
+          "id": "E1XomfesVDSLAMAc",
+          "name": "Telegram Phat"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://brickbuild2.odoo.com/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"brickbuild2\",\n      2,\n      \"8158acef281cff8201f01ba6fda559ea27385786\",\n      \"sale.order\",\n      \"create\",\n      [{\n        \"partner_id\": 2,\n        \"order_line\": [\n          [0, 0, {\n            \"product_id\": 2,\n            \"product_uom_qty\": {{$json.quantity}}\n          }]\n        ]\n      }]\n    ]\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -3616,
+        -576
+      ],
+      "id": "6fd2c409-145c-496e-a547-7ddb06c40bb4",
+      "name": "Create Sale Order"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 🧱 ดึงข้อความที่ลูกค้าส่งมาจาก Telegram\nconst text = $('Telegram Trigg').first().json.callback_query.message.text || \"\";\n\n// 🧩 ใช้ regex หา \"จำนวน: xxxx ก้อน\" โดยเผื่อช่องว่างและบรรทัดใหม่\nconst quantityMatch = text.match(/จำนวน[:\\s\\n]*([0-9,\\.]+)\\s*ก้อน/);\nconst quantity = quantityMatch ? parseInt(quantityMatch[1].replace(/,/g, '')) : 1000;\n\n// 🧱 จับชื่อสินค้า (ถ้าพบชื่อ “อิฐมอญแดง”)\nconst product = text.includes(\"อิฐมอญแดง\") ? \"อิฐมอญแดง 4 รู\" : \"ไม่รู้จักสินค้า\";\n\n// 💰 จับราคารวม ถ้ามี “ราคารวม: xxxx บาท”\nconst priceMatch = text.match(/ราคารวม[:\\s\\n]*([0-9,\\.]+)/);\nconst price = priceMatch ? parseFloat(priceMatch[1].replace(/,/g, '')) : 1.5;\n\n// ✅ ส่งออก JSON สำหรับ node ถัดไป\nreturn [\n  {\n    json: {\n      product: product,\n      quantity: quantity,\n      price: price,\n      customer_name: \"ลูกค้าทั่วไป\"\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3936,
+        -576
+      ],
+      "id": "7806caba-7c8f-4afd-9cec-8a3bcb006e99",
+      "name": "Prepare Order JSON"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  command: ($json.callback_query?.data || $json.message?.text || \"\").trim()\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -4880,
+        -288
+      ],
+      "id": "42d92d1f-ce1d-4bd1-abc0-11b193ef1830",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://brickbuild2.odoo.com/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"brickbuild2\",\n      2,\n      \"Odoo65010914619\",\n      \"sale.order\",\n      \"action_confirm\",\n      [[{{ $json[\"result\"][0][\"id\"] }}]]\n    ]\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -3600,
+        144
+      ],
+      "id": "c9118730-9f69-4267-8f27-522ec1ee7565",
+      "name": "Confirm Sale Order"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://brickbuild2.odoo.com/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"brickbuild2\",\n      2,\n\"8158acef281cff8201f01ba6fda559ea27385786\",\n      \"sale.order\",\n      \"search_read\",\n      [],\n      {\"fields\": [\"id\", \"name\", \"state\"], \"limit\": 3}\n    ]\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -3920,
+        144
+      ],
+      "id": "34fb78bd-f88a-415a-a7be-e31b2951e067",
+      "name": "Search Sale Order"
+    },
+    {
+      "parameters": {
+        "chatId": "=7979210867",
+        "text": "=✅ ส่งอิฐให้ลูกค้าเรียบร้อยแล้วค่ะ   \n📦 ใบส่งของเลขที่:{{ $('Search Sale Order').item.json.result[0].id }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -3280,
+        144
+      ],
+      "id": "bbdbb78e-1561-4a3b-8c82-4a6c82a70d87",
+      "name": "Send a text to admin",
+      "webhookId": "288c3f5b-e2ac-4937-83b3-38abe70af024",
+      "credentials": {
+        "telegramApi": {
+          "id": "E1XomfesVDSLAMAc",
+          "name": "Telegram Phat"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4d4cd5ef-6177-41b4-a15a-d56e6a187f9b",
+              "leftValue": "={{ $json[\"product_info\"][\"available_stock\"] }}",
+              "rightValue": "={{ $('Cal totalPrice').item.json.quantity }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2528,
+        -1168
+      ],
+      "id": "042fb9c0-4048-4833-b16d-f8ff4c6c2d8d",
+      "name": "Stock Sufficient?"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -4000,
+        -880
+      ],
+      "id": "fe9ec596-1082-4139-991d-a203ceaa3808",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "N1adTYVBivVrW0HA",
+          "name": "Google Gemini Phat"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "=`{{ $json[\"callback_query\"][\"from\"][\"id\"]"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -3952,
+        -976
+      ],
+      "id": "d6f7e08a-9a61-4fc3-a80f-b8098ccc8e62",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://brickbuild2.odoo.com/jsonrpc",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "{\n  \"Content-Type\": \"application/json\"\n}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"brickbuild2\",\n      2,\n      \"Odoo65010914619\",\n      \"product.product\",\n      \"search_read\",\n      [\n        [[\"name\", \"in\", [\"ดินเหนียว\", \"ทราย\", \"น้ำ\", \"ฟืน\", \"แกลบดำ\", \"แกลบดิบ\"]]]\n      ],\n      {\"fields\": [\"name\", \"qty_available\", \"reordering_min_qty\", \"reordering_max_qty\"]}\n    ]\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2288,
+        -976
+      ],
+      "id": "1a03d0df-b60f-460e-9f18-a584715b5428",
+      "name": "Check Raw Material Stock"
+    },
+    {
+      "parameters": {
+        "jsCode": "// รับ input จาก previous node\nconst materials = $json.result;\n\n// กำหนด threshold เองในกรณีที่ reordering_min_qty = 0 (เผื่อยังไม่ได้ตั้งใน Odoo)\nconst defaultMin = {\n  \"ดินเหนียว\": 11440,\n  \"ทราย\": 6160,\n  \"น้ำ\": 11440,\n  \"ฟืน\": 2640,\n  \"แกลบดำ\": 2080,\n  \"แกลบดิบ\": 2080\n};\n\n// ตรวจสอบวัตถุดิบที่ต่ำกว่าขั้นต่ำ\nlet lowStock = [];\nfor (const item of materials) {\n  const minQty = item.reordering_min_qty > 0 ? item.reordering_min_qty : (defaultMin[item.name] || 0);\n  if (item.qty_available < minQty) {\n    lowStock.push({\n      name: item.name,\n      qty_available: item.qty_available,\n      min_required: minQty,\n    });\n  }\n}\n\n// สร้างผลลัพธ์ส่งออก\nif (lowStock.length > 0) {\n  return [\n    {\n      json: {\n        readyToProduce: false,\n        message: \"⚠️ วัตถุดิบบางรายการต่ำกว่าขั้นต่ำ\",\n        lowStockList: lowStock\n      }\n    }\n  ];\n} else {\n  return [\n    {\n      json: {\n        readyToProduce: true,\n        message: \"วัตถุดิบพร้อมสำหรับการผลิตทั้งหมด\",\n        lowStockList: []\n      }\n    }\n  ];\n}\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1920,
+        -976
+      ],
+      "id": "206f978c-20d4-4f23-ad02-ca95e536dfa2",
+      "name": "Evaluate Raw Material Stock"
+    },
+    {
+      "parameters": {
+        "chatId": "7979210867",
+        "text": "=วัตถุดิบบางรายการไม่เพียงพอ   รายการที่ต่ำกว่าขั้นต่ำ: {{$json[\"lowStockList\"].map(x => `${x.name}: ${x.qty_available}/${x.min_required}`).join('\\n')}}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1328,
+        -752
+      ],
+      "id": "eaf16996-94a8-44bc-9c99-e80258aebb4e",
+      "name": "Send a text message",
+      "webhookId": "039cc3b4-fcf7-43c4-b843-81fe3521db6b",
+      "credentials": {
+        "telegramApi": {
+          "id": "E1XomfesVDSLAMAc",
+          "name": "Telegram Phat"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ebedaca7-8709-49ba-ae1e-a2a2066c2450",
+              "leftValue": "={{ $json.readyToProduce.toString() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1712,
+        -976
+      ],
+      "id": "ecca91b4-9ad5-45ef-b98b-0ad78c59d630",
+      "name": "Can Produce?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://brickbuild2.odoo.com/jsonrpc",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"call\",\n  \"params\": {\n    \"service\": \"object\",\n    \"method\": \"execute_kw\",\n    \"args\": [\n      \"brickbuild2\",\n      2,\n      \"Odoo65010914619\",\n      \"mrp.production\",\n      \"create\",\n      [\n        {\n          \"product_id\": 2,\n          \"product_qty\": {{ $json.quantity || 80000 }},\n          \"bom_id\": 1,\n          \"origin\": \"Auto from n8n\",\n          \"date_start\": \"{{ new Date().toISOString().replace('T', ' ').substring(0,19) }}\",\n          \"company_id\": 1\n        }\n      ]\n    ]\n  }\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1328,
+        -992
+      ],
+      "id": "02963443-aa02-4503-aac0-c100c252ebb5",
+      "name": "Create Manufacturing Order"
+    },
+    {
+      "parameters": {
+        "chatId": "7979210867",
+        "text": "=สร้างใบสั่งผลิตเรียบร้อยแล้ว เลขที่ {{ $json.result }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1008,
+        -992
+      ],
+      "id": "b0408a7b-ecf2-4ec8-8e00-7afb1a54bc26",
+      "name": "Send a text message1",
+      "webhookId": "039cc3b4-fcf7-43c4-b843-81fe3521db6b",
+      "credentials": {
+        "telegramApi": {
+          "id": "E1XomfesVDSLAMAc",
+          "name": "Telegram Phat"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "ร่างใบ SO",
+        "height": 240,
+        "width": 208
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -3680,
+        -624
+      ],
+      "typeVersion": 1,
+      "id": "eabfb88c-41a3-4a75-9e73-2789c7f0dd8e",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "ยกเลิกออเดอร์",
+        "height": 256,
+        "width": 208,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -3984,
+        -240
+      ],
+      "typeVersion": 1,
+      "id": "b82a862b-fa2a-4101-b762-c71ef84fab97",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "ค้นหาใบ SO ที่ร่างไว้",
+        "height": 256,
+        "width": 208,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -3984,
+        80
+      ],
+      "typeVersion": 1,
+      "id": "1db37354-c626-4638-bf42-d01081d1d99b",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "คำนวณราคา/แปลงวันที่",
+        "height": 240,
+        "width": 208,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -3264,
+        -1232
+      ],
+      "typeVersion": 1,
+      "id": "af9fa83c-db11-48be-831f-80e9cda28285",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "เก็บข้อมูลการสั่งซื้อจากลูกค้าอย่างเป็นขั้นตอน  ",
+        "height": 512,
+        "width": 304,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -4048,
+        -1232
+      ],
+      "typeVersion": 1,
+      "id": "5b2e64ee-4838-46a6-945a-77779799662a",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "เช็คสต็อคสินค้า",
+        "height": 240,
+        "width": 192,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2992,
+        -1232
+      ],
+      "typeVersion": 1,
+      "id": "6e578059-24cf-4d7f-bb95-62de93991946",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "content": "เช็คสต็อควัตถุดิบ",
+        "height": 240,
+        "width": 208,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2352,
+        -1024
+      ],
+      "typeVersion": 1,
+      "id": "b0379319-bb1f-45a4-b792-e6f35ced5211",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "content": "สร้างMO",
+        "height": 240,
+        "width": 192,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1376,
+        -1040
+      ],
+      "typeVersion": 1,
+      "id": "d8b463da-454e-421e-979b-d29c41656cf5",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "ยืนยันใบ SO",
+        "height": 256,
+        "width": 208,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -3664,
+        80
+      ],
+      "typeVersion": 1,
+      "id": "8ec60086-fd24-4650-a5b2-9b9e1ad8769c",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "content": "แยกข้อความกับปุ่มตอบกลับ",
+        "height": 240,
+        "width": 192,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -4928,
+        -352
+      ],
+      "typeVersion": 1,
+      "id": "0992abcf-8b25-46b9-948c-d85f5be267fe",
+      "name": "Sticky Note9"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigg": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Order JSON",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "cancel order",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Search Sale Order",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [],
+        []
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Check AI JSON complete1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Data1": {
+      "main": [
+        [
+          {
+            "node": "Stock Sufficient?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check AI JSON complete1": {
+      "main": [
+        [
+          {
+            "node": "ParseJSON",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ParseJSON": {
+      "main": [
+        [
+          {
+            "node": "Cal totalPrice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cal totalPrice": {
+      "main": [
+        [
+          {
+            "node": "Stock Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stock Check": {
+      "main": [
+        [
+          {
+            "node": "Format Data1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Sale Order": {
+      "main": [
+        [
+          {
+            "node": "Send result order2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Order JSON": {
+      "main": [
+        [
+          {
+            "node": "Create Sale Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm Sale Order": {
+      "main": [
+        [
+          {
+            "node": "Send a text to admin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Sale Order": {
+      "main": [
+        [
+          {
+            "node": "Confirm Sale Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stock Sufficient?": {
+      "main": [
+        [
+          {
+            "node": "result order",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Raw Material Stock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Raw Material Stock": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Raw Material Stock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Raw Material Stock": {
+      "main": [
+        [
+          {
+            "node": "Can Produce?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        []
+      ]
+    },
+    "Can Produce?": {
+      "main": [
+        [
+          {
+            "node": "Create Manufacturing Order",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Manufacturing Order": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7ba3d14f-e5c6-41b0-9983-2d5beace19e2",
+  "meta": {
+    "templateId": "voice_assistant_agent_with_telegram_and_gcal",
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ff8db8138617b800ae5326b82c953a33a93b0929fffe6bded0bae620758ab601"
+  },
+  "id": "WIpoxafAN9Cj6bPw",
+  "tags": []
+}
